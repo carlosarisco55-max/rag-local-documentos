@@ -1,0 +1,367 @@
+<!doctype html>
+<!-- Frame 5 - Demo 2: la resolucion. Misma identidad visual que la Frame 4. -->
+<html
+  lang="es"
+  data-composition-id="demo-resolucion"
+  data-composition-duration="15"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Demo 2 - la resolucion</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="demo-resolucion" data-duration="15" data-width="1080" data-height="1920" data-fps="30">
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            color: var(--fg, #f8fafc);
+            font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            pointer-events: none;
+            background: #0b0d12;
+          }
+
+          .ctr-clip {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: transparent;
+          }
+
+          .ctr-stage {
+            width: 90cqw;
+            max-width: 90cqw;
+            will-change: transform, opacity;
+          }
+
+          .ctr-panel {
+            overflow: hidden;
+            border: 0.16cqmin solid color-mix(in srgb, #475569 72%, transparent);
+            border-radius: 2.4cqmin;
+            background: color-mix(in srgb, #0b1016 96%, #f2a65a);
+            box-shadow: 0 3cqh 9cqh color-mix(in srgb, #000000 38%, transparent);
+          }
+
+          .ctr-bar {
+            display: flex;
+            align-items: center;
+            gap: 1.2cqw;
+            padding: 1.6cqh 2.4cqw;
+            border-bottom: 0.14cqmin solid color-mix(in srgb, #475569 55%, transparent);
+            background: color-mix(in srgb, #0b1016 88%, #000000);
+          }
+
+          .ctr-dot {
+            width: 1.5cqmin;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: color-mix(in srgb, #94a3b8 52%, transparent);
+          }
+
+          .ctr-body {
+            padding: 4cqh 3.4cqw;
+            min-height: 44cqh;
+          }
+
+          .ctr-slot {
+            display: block;
+          }
+
+          [data-terminal="command"],
+          [data-terminal="output"],
+          .ctr-tail {
+            font-size: var(--ctr-font-size, min(3cqw, 5.8cqh));
+            font-weight: 500;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+          }
+
+          [data-terminal="command"]::before,
+          .ctr-tail::before {
+            content: "$";
+            margin-right: 0.9ch;
+            color: #f2a65a;
+            font-weight: 600;
+          }
+
+          .ct-muted {
+            color: #8a92a6;
+            font-weight: 600;
+          }
+
+          .ct-ok {
+            color: #71f5a7;
+            font-weight: 700;
+          }
+
+          .ctr-caret {
+            display: inline-block;
+            width: 0.55ch;
+            height: 1.05em;
+            margin-left: 0.08ch;
+            background: #f2a65a;
+            vertical-align: text-bottom;
+            will-change: opacity;
+          }
+        </style>
+
+        <div
+          id="demo-resolucion-clip"
+          class="ctr-clip clip"
+          data-start="0"
+          data-duration="15"
+          data-track-index="0"
+        >
+          <div class="ctr-stage" role="img">
+            <div class="ctr-panel">
+              <div class="ctr-bar" aria-hidden="true">
+                <span class="ctr-dot"></span>
+                <span class="ctr-dot"></span>
+                <span class="ctr-dot"></span>
+              </div>
+              <div class="ctr-body">
+                <div class="ctr-slot" data-slot="content">
+                  <div data-terminal="command">
+                    query.py "&iquest;Qu&eacute; automatiz&oacute; en Lotuscale relacionado con HasOffers?"
+                  </div>
+                  <div data-terminal="output">
+                    Carlos desarroll&oacute; una automatizaci&oacute;n del reporting de HasOffers con n8n y avisos por Telegram.
+                  </div>
+                  <div data-terminal="output">
+                    <span class="ct-ok">[fuente: lotuscale_reporting_automation.md]</span>
+                  </div>
+                </div>
+                <div class="ctr-tail" aria-hidden="true"><span class="ctr-caret"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+        <script>
+          (function () {
+            "use strict";
+            var root = document.getElementById("root");
+            var stage = root.querySelector(".ctr-stage");
+            var slot = root.querySelector('[data-slot="content"]');
+            var commandElement = slot ? slot.querySelector('[data-terminal="command"]') : null;
+            var outputElements = slot
+              ? Array.prototype.slice.call(slot.querySelectorAll('[data-terminal="output"]'))
+              : [];
+            var tailElement = root.querySelector(".ctr-tail");
+
+            var ENTER = 0.5;
+            var TYPE_START = 0.4;
+            var EXEC_BEAT = 0.22;
+            var LEAD_BEAT = 0.35;
+            var OUT_STEP = 0.35;
+            var TAIL_GAP = 0.4;
+            var PRINT = 0.14;
+            var STILLNESS = 0.3;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "15"));
+            var maxEnd = duration - STILLNESS;
+
+            var lcgState = 0x51ec0ded;
+            function rnd() {
+              lcgState = (Math.imul(1664525, lcgState) + 1013904223) >>> 0;
+              return lcgState / 4294967296;
+            }
+            function chunksOf(word) {
+              var out = [];
+              var i = 0;
+              while (i < word.length) {
+                var n = 1 + Math.floor(rnd() * 3);
+                out.push(word.slice(i, i + n));
+                i += n;
+              }
+              return out;
+            }
+            function chunkGap(chunk) {
+              return chunk.length * (0.045 + rnd() * 0.035);
+            }
+
+            var textNodes = [];
+            if (commandElement) {
+              var walker = document.createTreeWalker(commandElement, NodeFilter.SHOW_TEXT, null);
+              while (walker.nextNode()) {
+                textNodes.push({ node: walker.currentNode, full: walker.currentNode.data });
+              }
+            }
+            var fullText = textNodes
+              .map(function (entry) {
+                return entry.full;
+              })
+              .join("");
+            function showChars(count) {
+              var remaining = count;
+              for (var i = 0; i < textNodes.length; i += 1) {
+                var entry = textNodes[i];
+                var take = Math.min(entry.full.length, Math.max(0, remaining));
+                entry.node.data = entry.full.slice(0, take);
+                remaining -= entry.full.length;
+              }
+            }
+            var caretElement = null;
+            if (commandElement) {
+              caretElement = document.createElement("span");
+              caretElement.className = "ctr-caret";
+              caretElement.setAttribute("aria-hidden", "true");
+              commandElement.appendChild(caretElement);
+            }
+
+            var rows = [{ t: 0, n: 0 }];
+            (function buildRows() {
+              var t = TYPE_START;
+              var n = 0;
+              fullText.split(/(\s+)/).forEach(function (segment) {
+                if (segment === "") return;
+                if (/^\s+$/.test(segment)) {
+                  t += 0.1 + rnd() * 0.1;
+                  n += segment.length;
+                  rows.push({ t: t, n: n });
+                  return;
+                }
+                chunksOf(segment).forEach(function (chunk) {
+                  t += chunkGap(chunk);
+                  n += chunk.length;
+                  rows.push({ t: t, n: n });
+                });
+              });
+            })();
+
+            var typeEnd = Math.max(rows[rows.length - 1].t, TYPE_START + 0.01);
+            var execAt = typeEnd + EXEC_BEAT;
+            var outAts = outputElements.map(function (element, index) {
+              return execAt + LEAD_BEAT + index * OUT_STEP;
+            });
+            var tailAt = (outAts.length > 0 ? outAts[outAts.length - 1] : execAt) + TAIL_GAP;
+
+            var naturalEnd = tailAt + PRINT;
+            if (naturalEnd > maxEnd) {
+              var factor = (maxEnd - TYPE_START) / (naturalEnd - TYPE_START);
+              var squeeze = function (time) {
+                return time <= TYPE_START ? time : TYPE_START + (time - TYPE_START) * factor;
+              };
+              rows.forEach(function (row) {
+                row.t = squeeze(row.t);
+              });
+              typeEnd = Math.max(rows[rows.length - 1].t, TYPE_START + 0.01);
+              execAt = squeeze(execAt);
+              outAts = outAts.map(squeeze);
+              tailAt = squeeze(tailAt);
+            }
+
+            function charsAt(time) {
+              for (var i = rows.length - 1; i >= 0; i -= 1) {
+                if (time >= rows[i].t - 0.001) return rows[i].n;
+              }
+              return 0;
+            }
+
+            var lineElements = [commandElement].concat(outputElements, [tailElement]);
+            var maxLength = lineElements.reduce(function (best, element) {
+              if (!element) return best;
+              var length = (element === commandElement ? fullText : element.textContent).length;
+              return Math.max(best, length + 4);
+            }, 12);
+            var fittedCqw = Math.max(2, Math.min(3.4, 118 / maxLength));
+            var cappedCqh = Math.max(3.4, Math.min(6.8, 48 / (lineElements.length * 1.6)));
+            root.style.setProperty(
+              "--ctr-font-size",
+              "min(" + fittedCqw.toFixed(3) + "cqw, " + cappedCqh.toFixed(3) + "cqh)",
+            );
+
+            gsap.set(stage, { opacity: 0, y: "2.6cqh" });
+            if (outputElements.length > 0) gsap.set(outputElements, { opacity: 0 });
+            if (tailElement) gsap.set(tailElement, { opacity: 0 });
+            showChars(0);
+
+            var tl = gsap.timeline({ paused: true });
+            tl.to(stage, { opacity: 1, duration: ENTER, ease: "power2.out" }, 0);
+            tl.to(stage, { y: "0cqh", duration: ENTER, ease: "power3.out" }, 0);
+
+            var typeDriver = { t: 0 };
+            tl.to(
+              typeDriver,
+              {
+                t: typeEnd,
+                duration: typeEnd,
+                ease: "none",
+                onUpdate: function () {
+                  showChars(charsAt(typeDriver.t));
+                },
+              },
+              0,
+            );
+
+            if (caretElement) {
+              var cycles = Math.max(1, Math.round(typeEnd / 0.9));
+              var blink = { p: 0 };
+              tl.to(
+                blink,
+                {
+                  p: Math.PI * 2 * cycles,
+                  duration: typeEnd,
+                  ease: "none",
+                  onUpdate: function () {
+                    caretElement.style.opacity = Math.sin(blink.p) >= 0 ? "1" : "0";
+                  },
+                },
+                0,
+              );
+              tl.set(caretElement, { opacity: 1 }, typeEnd);
+              tl.set(caretElement, { opacity: 0 }, execAt);
+            }
+
+            outputElements.forEach(function (element, index) {
+              tl.fromTo(
+                element,
+                { opacity: 0 },
+                { opacity: 1, duration: PRINT, ease: "none" },
+                outAts[index],
+              );
+            });
+
+            if (tailElement) {
+              tl.fromTo(
+                tailElement,
+                { opacity: 0 },
+                { opacity: 1, duration: PRINT, ease: "none" },
+                tailAt,
+              );
+            }
+
+            var settleEnd = tailAt + PRINT;
+            var holdSpan = maxEnd - settleEnd;
+            if (holdSpan > 0.9) {
+              var driftHalf = holdSpan / 2;
+              tl.to(stage, { y: "-0.45cqh", duration: driftHalf, ease: "sine.inOut" }, settleEnd);
+              tl.to(
+                stage,
+                { y: "0cqh", duration: driftHalf, ease: "sine.inOut" },
+                settleEnd + driftHalf,
+              );
+            }
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["demo-resolucion"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>
