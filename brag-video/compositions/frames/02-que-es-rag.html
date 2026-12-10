@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Frame 2 - Que es un RAG. Blueprint: kinetic-type-beats. Analogia cerebro vs libro, 2 beats. -->
+<html lang="es" data-composition-id="que-es-rag" data-composition-duration="12">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Que es un RAG</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="que-es-rag" data-duration="12" data-width="1080" data-height="1920" data-fps="30">
+        <style>
+          *, *::before, *::after { box-sizing: border-box; }
+          #root {
+            position: absolute; inset: 0; overflow: hidden;
+            background: #0b0d12; color: #f5f6f7;
+            font-family: "Montserrat", sans-serif;
+          }
+          .clip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 8%; }
+          .icons { display: flex; align-items: center; gap: 8%; }
+          .icon-box { display: flex; flex-direction: column; align-items: center; gap: 3%; opacity: 0; }
+          .icon-label { font-size: 2.4vw; font-weight: 600; color: #8a92a6; text-transform: uppercase; letter-spacing: 0.08em; }
+          svg { width: 22vw; height: 22vw; }
+          .x-mark { position: absolute; font-size: 5vw; color: #e05252; opacity: 0; }
+          .beat {
+            font-size: 4.6vw; font-weight: 700; line-height: 1.35; text-align: center; max-width: 90%; opacity: 0;
+          }
+          .accent { color: #f2a65a; }
+        </style>
+        <div id="rag-clip" class="clip" data-start="0" data-duration="12" data-track-index="0">
+          <div class="icons" id="icons">
+            <div class="icon-box" id="brain-box">
+              <svg viewBox="0 0 100 100" fill="none" stroke="#8a92a6" stroke-width="4">
+                <circle cx="50" cy="50" r="34" />
+                <path d="M50 20 v60 M28 35 q10 8 0 16 q-10 8 0 16 M72 35 q-10 8 0 16 q10 8 0 16" />
+              </svg>
+              <span class="icon-label">Memory</span>
+              <span class="x-mark" id="x-mark">&times;</span>
+            </div>
+            <div class="icon-box" id="book-box">
+              <svg viewBox="0 0 100 100" fill="none" stroke="#f2a65a" stroke-width="4">
+                <path d="M50 20 C40 12 22 12 14 18 V78 C22 72 40 72 50 80 C60 72 78 72 86 78 V18 C78 12 60 12 50 20 Z" />
+                <circle cx="66" cy="66" r="12" stroke="#f5f6f7" />
+                <path d="M75 75 L84 84" stroke="#f5f6f7" />
+              </svg>
+              <span class="icon-label">Right source</span>
+            </div>
+          </div>
+          <div class="beat" id="beat1">A RAG isn't magic:</div>
+          <div class="beat" id="beat2">it's leaving the book open on the <span class="accent">right page</span>.</div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+        <script>
+          (function () {
+            var tl = gsap.timeline({ paused: true });
+            tl.fromTo("#brain-box", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.2);
+            tl.fromTo("#book-box", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.4);
+            tl.fromTo("#x-mark", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 0.9);
+            tl.fromTo("#beat1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.6);
+            tl.to("#beat1", { opacity: 0, y: -16, duration: 0.4, ease: "power2.in" }, 5.2);
+            tl.fromTo("#beat2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.7);
+            tl.to("#icons", { opacity: 0, duration: 0.4 }, 5.2);
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["que-es-rag"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

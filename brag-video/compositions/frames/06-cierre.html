@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Frame 6 - Cierre y CTA. Blueprint: titlecard-reveal. Un solo movimiento, hold estatico. -->
+<html lang="es" data-composition-id="cierre" data-composition-duration="10">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cierre</title>
+  </head>
+  <body>
+    <template>
+      <div id="root" data-composition-id="cierre" data-duration="10" data-width="1080" data-height="1920" data-fps="30">
+        <style>
+          *, *::before, *::after { box-sizing: border-box; }
+          #root {
+            position: absolute; inset: 0; overflow: hidden;
+            background: #0b0d12; color: #f5f6f7;
+            font-family: "Montserrat", sans-serif;
+          }
+          .clip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 10%; text-align: center; }
+          .headline { font-size: 4.4vw; font-weight: 700; line-height: 1.4; opacity: 0; max-width: 78%; }
+          .accent { color: #f2a65a; }
+          .cta {
+            font-family: "JetBrains Mono", monospace; font-size: 2.2vw; color: #71f5a7;
+            padding: 2% 4%; border: 1px solid #34394a; border-radius: 12px; background: #12151d;
+            opacity: 0;
+          }
+        </style>
+        <div id="cierre-clip" class="clip" data-start="0" data-duration="10" data-track-index="0">
+          <div class="headline" id="headline">What matters isn't that the AI never fails. It's that it knows <span class="accent">when it doesn't know</span>.</div>
+          <div class="cta" id="cta">github.com/carlosarisco55-max/rag-local-documentos</div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+        <script>
+          (function () {
+            var tl = gsap.timeline({ paused: true });
+            tl.fromTo("#headline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.3);
+            tl.fromTo("#cta", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 2.2);
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["cierre"] = tl;
+          })();
+        </script>
+      </div>
+    </template>
+  </body>
+</html>
